@@ -12,5 +12,13 @@ $x("//p[normalize-space()='Productivity Tracker']") // this is used when we have
 
 setTimeout(() => { debugger; }, 3000); //If selectorhub debugger doesn't work use this in console
 
-//form/div/div//p
+//ul/li/div//p
+
+placeholder Enter Reporter ID 2
+Select Type
+//ul/li
+Enter Reporter ID
+.datePickerInput 
+//div[contains(@class, 'datepicker__day') and @tabindex='0']
+.nativeTimeInput
 

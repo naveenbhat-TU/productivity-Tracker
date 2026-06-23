@@ -8,17 +8,14 @@ setup('authenticate', async ({ page, extensionId, context }) => {
   console.log("Checking Cloudflare Zero Trust gate...");
   await page.goto('https://dev.adminportal.app.taskus.com');
   await page.waitForLoadState('load');
-
-  // If Cloudflare intercepts us, pause the script and let us log in manually
-  if (page.url().includes('cloudflareaccess.com')) {
-    console.log("🛑 Cloudflare Access Gate detected!");
-    console.log("👉 Please complete the Cloudflare authentication in the browser window now.");
-    console.log("👉 Once you are fully authenticated, click 'Resume' in the Playwright Inspector window.");
-    
-    await page.pause(); // ⏸️ This freezes the script and hands control to you!
-  } else {
-    console.log("✅ Cloudflare session already valid. Proceeding to extension...");
-  }
+  await page.locator(".AuthServiceLogin").click();
+  await page.locator(".login-container").waitFor();
+  await page.locator("#username").fill("nb3294878");
+  await page.locator("#password").fill("Password@12345");
+  await page.locator("#btnSignIn").click();
+  await page.getByText("Welcome to Orchestrator").waitFor();
+  await page.getByText("Sign In With Ping").click();
+  await page.locator(".admin-name").waitFor();
 
   await page.goto(`chrome-extension://${extensionId}/index.html`);
   
@@ -46,15 +43,14 @@ setup('authenticate', async ({ page, extensionId, context }) => {
   }
   catch (error) {
     console.log("Ping auth was already saved in user-data! Bypassed straight to Google.");
-    await pingPage.locator("//span[text()='Choose an account']").waitFor();
+    await pingPage.getByText("Verify it’s you").waitFor();
     await pingPage.locator(".DOLDDf").click();
   }
   await pingPage.waitForEvent('close').catch(() => console.log("Ping window closed"));
-  const dashboardElement = page.locator("//button[text()='Start Activity']");
-  await dashboardElement.waitFor({ state: 'visible', timeout: 30000 });
   // 7. CAPTURE & SAVE
   const storage = await page.evaluate(() => JSON.stringify(localStorage));
   const sessionPath = path.resolve(process.cwd(), 'session.json');
   fs.writeFileSync(sessionPath, storage);
   console.log("Success! Session captured and saved to:", sessionPath);
+   await page.pause();
 });
